@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MeraStore - Dashboard</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-color: #f4f6f9;
+      color: #222;
+    }
+
+    .topbar {
+      background-color: #2874f0;
+      color: #fff;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .topbar h2 {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    .nav-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .nav-group a {
+      color: #fff;
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .nav-group a:hover {
+      text-decoration: underline;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 22px auto;
+      padding: 0 16px;
+    }
+
+    .box {
+      background-color: #fff;
+      padding: 18px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      margin-bottom: 20px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background-color: #fff;
+      padding: 16px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      border-left: 4px solid #2874f0;
+    }
+
+    .stat-card.green {
+      border-left-color: #137333;
+    }
+
+    .stat-card.orange {
+      border-left-color: #ff9f00;
+    }
+
+    .stat-card.purple {
+      border-left-color: #6f42c1;
+    }
+
+    .stat-label {
+      font-size: 13px;
+      color: #555;
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 24px;
+      font-weight: bold;
+      color: #111;
+    }
+
+    .row {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 5px;
+      font-size: 14px;
+    }
+
+    input[type="password"],
+    select {
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-family: inherit;
+    }
+
+    input[type="password"] {
+      width: 100%;
+    }
+
+    button {
+      padding: 8px 14px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      background-color: #2874f0;
+      color: #fff;
+    }
+
+    button:hover {
+      background-color: #1c5ec7;
+    }
+
+    .sec-btn {
+      background-color: #5f6368;
+    }
+
+    .sec-btn:hover {
+      background-color: #494d52;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .section-head h3 {
+      margin: 0;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 10px;
+      border-bottom: 1px solid #eef0f3;
+      vertical-align: top;
+    }
+
+    th {
+      background-color: #f8fafc;
+      font-weight: bold;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: bold;
+      background-color: #e8f0fe;
+      color: #1967d2;
+    }
+
+    .badge.cod {
+      background-color: #fef7e0;
+      color: #b06000;
+    }
+
+    .badge.online {
+      background-color: #e6f4ea;
+      color: #137333;
+    }
+
+    .mini-thumb {
+      width: 44px;
+      height: 44px;
+      object-fit: cover;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <h2>MeraStore Dashboard</h2>
+    <div class="nav-group">
+      <a href="index.html">Home</a>
+      <a href="admin.html">Admin Panel</a>
+      <button type="button" id="logoutDashBtn" class="sec-btn" style="display: none;" onclick="lockDashboard()">
+        Logout
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="dashLockBox" class="box">
+      <h3>Dashboard Login</h3>
+      <form id="dashLoginForm">
+        <div class="row">
+          <label for="dashPass">Admin Password</label>
+          <input type="password" id="dashPass" placeholder="Password daalein (default: 1234)" required />
+        </div>
+        <button type="submit">Open Dashboard</button>
+      </form>
+    </div>
+
+    <div id="dashContent" style="display: none;">
+      <section class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total Products (Live)</div>
+          <div id="statProducts" class="stat-value">0</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-label">Total Revenue</div>
+          <div class="stat-value">₹<span id="statRevenue">0</span></div>
+        </div>
+        <div class="stat-card orange">
+          <div class="stat-label">Total Orders</div>
+          <div id="statOrders" class="stat-value">0</div>
+        </div>
+        <div class="stat-card purple">
+          <div class="stat-label">COD / Online Orders</div>
+          <div id="statPaymentMix" class="stat-value" style="font-size: 18px; margin-top: 4px;">0 / 0</div>
+        </div>
+      </section>
+
+      <section class="box">
+        <div class="section-head">
+          <h3>Customer Orders</h3>
+          <button type="button" class="sec-btn" onclick="renderOrdersTable()">Refresh Orders</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Order ID & Date</th>
+                <th>Customer</th>
+                <th>Items</th>
+                <th>Total</th>
+                <th>Payment</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="ordersTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="box">
+        <div class="section-head">
+          <h3>Store Products (Firestore Live)</h3>
+          <a href="admin.html" style="font-weight: bold; color: #2874f0; text-decoration: none;">+ Add / Manage in Admin</a>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Photo</th>
+                <th>Product Name</th>
+                <th>Weights</th>
+                <th>Prices (₹)</th>
+              </tr>
+            </thead>
+            <tbody id="dashProductsBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="dashboard.js"></script>
+</body>
+</html>

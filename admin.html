@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MeraStore - Admin Panel</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 740px;
+      margin: 24px auto;
+      padding: 0 16px;
+      background-color: #f4f6f9;
+      color: #222;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .topbar h2 {
+      margin: 0;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .topbar-actions a {
+      color: #2874f0;
+      font-weight: bold;
+      text-decoration: none;
+    }
+
+    .topbar-actions a:hover {
+      text-decoration: underline;
+    }
+
+    .box {
+      background-color: #fff;
+      padding: 18px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      margin-bottom: 18px;
+    }
+
+    .box h3 {
+      margin-top: 0;
+    }
+
+    .row {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 5px;
+      font-size: 14px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="file"] {
+      width: 100%;
+      padding: 9px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-family: inherit;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    button {
+      padding: 9px 14px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      background-color: #2874f0;
+      color: #fff;
+    }
+
+    button:hover {
+      background-color: #1c5ec7;
+    }
+
+    .del-btn {
+      background-color: #d93025;
+    }
+
+    .del-btn:hover {
+      background-color: #b32219;
+    }
+
+    .sec-btn {
+      background-color: #5f6368;
+    }
+
+    .sec-btn:hover {
+      background-color: #494d52;
+    }
+
+    .list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .list-header h3 {
+      margin: 0;
+    }
+
+    .admin-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 4px;
+      border-bottom: 1px solid #eef0f3;
+      gap: 10px;
+    }
+
+    .admin-item:last-child {
+      border-bottom: none;
+    }
+
+    .admin-item-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .admin-thumb {
+      width: 56px;
+      height: 56px;
+      object-fit: cover;
+      border-radius: 6px;
+    }
+
+    .badge-weight {
+      background-color: #e8f0fe;
+      color: #1967d2;
+      padding: 2px 7px;
+      border-radius: 10px;
+      font-size: 12px;
+      margin-left: 6px;
+    }
+
+    .badge-price {
+      color: #137333;
+      font-weight: bold;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <h2>MeraStore Admin</h2>
+    <div class="topbar-actions">
+      <a href="index.html">Home Page</a>
+      <button type="button" id="logoutAdminBtn" class="sec-btn" style="display: none;" onclick="lockAdmin()">
+        Logout
+      </button>
+    </div>
+  </div>
+
+  <div id="adminLockBox" class="box">
+    <h3>Admin Login</h3>
+    <form id="adminLoginForm">
+      <div class="row">
+        <label for="adminPass">Password</label>
+        <input type="password" id="adminPass" placeholder="Password daalein (default: 1234)" required />
+      </div>
+      <button type="submit">Unlock Admin</button>
+    </form>
+  </div>
+
+  <div id="adminPanelContent" style="display: none;">
+    <div class="box">
+      <h3>Naya Product Add Karein</h3>
+      <form id="productForm">
+        <div class="row">
+          <label for="prodName">Product Name</label>
+          <input type="text" id="prodName" placeholder="Jaise: Sugar" required />
+        </div>
+
+        <div class="row">
+          <label for="prodWeight">Weights (comma se alag karein)</label>
+          <input type="text" id="prodWeight" placeholder="Jaise: 500g, 1kg" />
+        </div>
+
+        <div class="row">
+          <label for="prodPrice">Prices ₹ mein (comma se alag karein)</label>
+          <input type="text" id="prodPrice" placeholder="Jaise: 25, 48" />
+        </div>
+
+        <div class="row">
+          <label for="prodPhoto">Product Photo</label>
+          <input type="file" id="prodPhoto" accept="image/*" />
+          <img
+            id="photoPreview"
+            alt="Preview"
+            style="display: none; width: 90px; height: 90px; object-fit: cover; margin-top: 10px; border-radius: 6px;"
+          />
+        </div>
+
+        <div class="btn-row">
+          <button type="submit">Save Product</button>
+          <button type="button" class="sec-btn" onclick="resetDefaultProducts()">Reset Default Products</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="box">
+      <div class="list-header">
+        <h3>Store Products</h3>
+        <span id="productCountBadge">0 items</span>
+      </div>
+      <div id="adminProductList"></div>
+    </div>
+  </div>
+
+  <script type="module" src="admin.js"></script>
+</body>
+</html>

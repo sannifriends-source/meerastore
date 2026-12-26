@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <link rel="manifest" href="manifest.json">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MeraStore</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand-area">
+      <a href="index.html" class="brand-logo">MeraStore</a>
+      <nav class="nav-links">
+        <a href="admin.html">Admin</a>
+        <a id="loginLink" href="login.html">Login</a>
+      </nav>
+    </div>
+
+    <div class="header-actions">
+      <input
+        type="text"
+        id="searchInput"
+        placeholder="Product ya weight search karein..."
+      />
+      <button type="button" class="cart-btn" onclick="toggleCart()">
+        Cart (<span id="cartCount">0</span>)
+      </button>
+    </div>
+  </header>
+
+  <main id="productGrid"></main>
+
+  <div id="cartModal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Aapka Cart</h3>
+        <button type="button" class="close-btn" onclick="toggleCart()">X</button>
+      </div>
+
+      <div id="cartItems"></div>
+
+      <div class="cart-total-row">
+        <strong>Total: ₹<span id="cartTotal">0</span></strong>
+      </div>
+
+      <form onsubmit="placeOrder(event)">
+        <label for="custName">Naam</label>
+        <input type="text" id="custName" required />
+
+        <label for="custPhone">Mobile Number</label>
+        <input type="text" id="custPhone" required />
+
+        <label for="custAddress">Address</label>
+        <textarea id="custAddress" rows="2" required></textarea>
+
+        <div class="payment-modes">
+          <label>
+            <input
+              type="radio"
+              name="paymentMethod"
+              value="COD"
+              checked
+              onchange="handlePaymentModeChange()"
+            />
+            Cash on Delivery (COD)
+          </label>
+          <label>
+            <input
+              type="radio"
+              name="paymentMethod"
+              value="ONLINE"
+              onchange="handlePaymentModeChange()"
+            />
+            Online UPI
+          </label>
+        </div>
+
+        <div id="onlinePayOptions" class="online-pay-box">
+          <div>UPI ID: <strong id="storeUpiId">yourstore@upi</strong></div>
+          <div class="upi-apps">
+            <button type="button" onclick="selectOnlineApp('Google Pay', 'gpay')">Google Pay</button>
+            <button type="button" onclick="selectOnlineApp('PhonePe', 'phonepe')">PhonePe</button>
+            <button type="button" onclick="selectOnlineApp('UPI App', 'other')">Other UPI</button>
+          </div>
+          <a id="upiIntentLink" href="#" class="upi-pay-link">UPI se Pay Karein</a>
+        </div>
+
+        <button type="submit" class="place-order-btn">Place Order</button>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

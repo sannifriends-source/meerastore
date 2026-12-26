@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Orders - MeraStore</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="logo">
+      <h2>MeraStore Orders</h2>
+      <span>Customer Order List</span>
+    </div>
+    <div class="nav-links">
+      <a href="index.html" class="login-btn">Home Page</a>
+      <a href="admin.html" class="nav-item">Admin Panel</a>
+    </div>
+  </header>
+
+  <div class="admin-list">
+    <div class="list-header">
+      <h3>Aaye Hue Orders</h3>
+      <span id="orderCountBadge" class="count-badge">0 orders</span>
+    </div>
+
+    <div id="ordersListContainer"></div>
+
+    <button type="button" class="reset-btn" onclick="clearAllOrders()">Sabhi Orders Clear Karein</button>
+  </div>
+
+  <script src="orders.js"></script>
+</body>
+</html>
