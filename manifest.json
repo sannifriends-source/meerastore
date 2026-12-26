@@ -1,0 +1,9 @@
+{
+  "name": "MeraStore",
+  "short_name": "MeraStore",
+  "description": "Meera General Store ka online shopping app - products dekho aur order karo.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2563eb"
+}
