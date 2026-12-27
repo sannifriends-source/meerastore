@@ -1,22 +1,36 @@
 import { db } from "./firebase-config.js";
 import { collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 
-const defaultProducts = [
-  {
-    id: "default-1",
-    name: "Dalmia Gold Premium CTC Tea",
-    weight: "50g, 100g, 250g, 1kg",
-    price: "10, 20, 70, 190",
-    image: "images/tea.jpg"
-  },
-  {
-    id: "default-2",
-    name: "Guide Detergent Powder",
-    weight: "500g, 1kg",
-    price: "45, 85",
-    image: "images/detergent.jpg"
-  }
-];
+const STORE_BANNER_IMAGE = "images/intial.jpg";
+
+let products = [];
+let cart = loadStoredCart();
+const selectedProductVariants = {};
+let selectedOnlineMethod = "";
+let hasLoadedFirestoreOnce = false;
+
+function renderStoreLoadingCard() {
+  if (hasLoadedFirestoreOnce) return;
+
+  const grid = document.getElementById("productGrid");
+  if (!grid) return;
+
+  grid.innerHTML = `
+    <div class="store-loading-card">
+      <img
+        src="${STORE_BANNER_IMAGE}"
+        alt="Meera general Store"
+        onerror="this.style.display='none';"
+      />
+      <div class="store-loading-footer">
+        <div class="store-loading-bar">
+          <div class="store-loading-fill"></div>
+        </div>
+        <p class="store-loading-text">Loading products...</p>
+      </div>
+    </div>
+  `;
+}
 
 function loadStoredCart() {
   try {
@@ -28,12 +42,9 @@ function loadStoredCart() {
   return [];
 }
 
-let products = defaultProducts.slice();
-let cart = loadStoredCart();
-const selectedProductVariants = {};
-let selectedOnlineMethod = "";
-let hasLoadedFirestoreOnce = false;
-
+// Module load hote hi aur DOM ready hone par splash dikhao (jab tak Firestore na aaye)
+renderStoreLoadingCard();
+window.addEventListener("DOMContentLoaded", renderStoreLoadingCard);
 function saveCart() {
   localStorage.setItem("storeCart", JSON.stringify(cart));
 }
@@ -441,3 +452,29 @@ document.addEventListener("DOMContentLoaded", function () {
     searchInput.addEventListener("input", searchProducts);
   }
 });
+
+
+function openTab(tabName) {
+    const catSec = document.getElementById("category-section");
+    const accSec = document.getElementById("account-section");
+    const btnCat = document.getElementById("btn-category");
+    const btnAcc = document.getElementById("btn-account");
+
+    if (!catSec || !accSec || !btnCat || !btnAcc) return;
+
+    if (tabName === "category") {
+        catSec.style.display = "grid";
+        accSec.style.display = "none";
+        btnCat.classList.add("active");
+        btnAcc.classList.remove("active");
+        catSec.scrollIntoView({ behavior: "smooth" });
+    } else {
+        catSec.style.display = "none";
+        accSec.style.display = "block";
+        btnAcc.classList.add("active");
+        btnCat.classList.remove("active");
+        accSec.scrollIntoView({ behavior: "smooth" });
+    }
+}
+
+
