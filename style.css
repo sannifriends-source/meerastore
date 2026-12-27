@@ -399,3 +399,85 @@ body {
     transform: translateX(240%);
   }
 }
+
+body {
+    padding-bottom: 75px; /* नीचे के बटन के लिए जगह */
+}
+
+.category-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 15px;
+    padding: 20px;
+}
+
+.category-card {
+    background-color: #ffffff;
+    border-radius: 10px;
+    padding: 18px 10px;
+    text-align: center;
+    text-decoration: none;
+    color: #333;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    transition: 0.2s ease;
+    border: 1px solid #e0e0e0;
+}
+
+.category-card:hover {
+    transform: translateY(-3px);
+    border-color: #2e7d32;
+}
+
+.category-icon {
+    font-size: 2.2rem;
+    margin-bottom: 8px;
+}
+
+.category-card h3 {
+    font-size: 1.05rem;
+    color: #1b5e20;
+    margin: 0 0 4px 0;
+}
+
+.category-card p {
+    font-size: 0.85rem;
+    color: #666;
+    margin: 0;
+}
+
+.account-box {
+    margin: 20px;
+    padding: 20px;
+    background: #fff;
+    border-radius: 10px;
+    border: 1px solid #e0e0e0;
+}
+
+/* नीचे फिक्स्ड बटन बार */
+.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    display: flex;
+    background: #ffffff;
+    border-top: 1px solid #ddd;
+    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.08);
+    z-index: 999;
+}
+
+.nav-btn {
+    flex: 1;
+    padding: 14px 10px;
+    border: none;
+    background: transparent;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #555;
+    cursor: pointer;
+}
+
+.nav-btn.active {
+    background: #2e7d32;
+    color: #ffffff;
+}
