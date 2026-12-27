@@ -1,182 +1,118 @@
-function getOrders() {
-  return JSON.parse(localStorage.getItem("storeOrders")) || [];
+import { db } from "./firebase-config.js";
+import {
+  collection,
+  onSnapshot,
+  doc,
+  updateDoc,
+  deleteDoc,
+  writeBatch
+} from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
+
+const ordersCol = collection(db, "orders");
+let liveOrders = [];
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
-function saveOrders(list) {
-  localStorage.setItem("storeOrders", JSON.stringify(list));
-}
-
-function updateOrderStatus(orderId, newStatus) {
-  const updated = getOrders().map((ord) =>
-    ord.orderId === orderId ? { ...ord, status: newStatus } : ord
-  );
-  saveOrders(updated);
-  renderOrders();
-}
-
-function adjustOrderItemQty(orderId, itemIndex, delta) {
-  const orders = getOrders();
-  const order = orders.find((o) => o.orderId === orderId);
-  if (!order || !Array.isArray(order.items) || !order.items[itemIndex]) return;
-
-  const nextQty = (order.items[itemIndex].qty || 1) + delta;
-  if (nextQty <= 0) {
-    order.items.splice(itemIndex, 1);
-  } else {
-    order.items[itemIndex].qty = nextQty;
+function getOrderTimestamp(order) {
+  if (typeof order.createdAt === "number") return order.createdAt;
+  if (order.createdAt && typeof order.createdAt.toMillis === "function") {
+    return order.createdAt.toMillis();
   }
+  const parsed = Date.parse(order.date || order.createdAt || "");
+  return Number.isNaN(parsed) ? 0 : parsed;
+}
 
-  order.total = order.items.reduce(
-    (sum, item) => sum + Number(item.price || 0) * Number(item.qty || 1),
-    0
+function getOrdersContainer() {
+  return (
+    document.getElementById("ordersList") ||
+    document.getElementById("adminOrdersList") ||
+    document.getElementById("orderDetailsList")
   );
-
-  saveOrders(orders);
-  renderOrders();
 }
 
-function adjustOrderTotal(orderId) {
-  const inputEl = document.getElementById("adjustTotal_" + orderId);
-  if (!inputEl) return;
-
-  const newTotal = Number(inputEl.value);
-  if (isNaN(newTotal) || newTotal < 0) {
-    alert("Kripya sahi total amount likhein.");
-    return;
-  }
-
-  const updated = getOrders().map((ord) =>
-    ord.orderId === orderId ? { ...ord, total: newTotal } : ord
+function getOrderBadge() {
+  return (
+    document.getElementById("orderCountBadge") ||
+    document.getElementById("ordersCount")
   );
-  saveOrders(updated);
-  renderOrders();
-  alert("Order amount update ho gaya!");
-}
-
-function deleteOrder(orderId) {
-  const remaining = getOrders().filter((ord) => ord.orderId !== orderId);
-  saveOrders(remaining);
-  renderOrders();
-}
-
-function clearAllOrders() {
-  localStorage.removeItem("storeOrders");
-  renderOrders();
 }
 
 function renderOrders() {
-  const orders = getOrders();
+  const container = getOrdersContainer();
+  const badge = getOrderBadge();
 
-  // Order count badge (chahe kisi bhi ID se ho ya automatic mil jaye)
-  const badge =
-    document.getElementById("orderCountBadge") ||
-    document.getElementById("ordersCount");
   if (badge) {
-    badge.innerText = orders.length + (orders.length === 1 ? " order" : " orders");
-  }
-
-  // Orders container dhundhna (agar ID alag ho tab bhi "Sabhi Orders Clear Karein" button ke upar container bana lega)
-  let container =
-    document.getElementById("ordersList") ||
-    document.getElementById("adminOrdersList") ||
-    document.getElementById("orderDetailsList");
-
-  if (!container) {
-    const clearBtn = Array.from(document.querySelectorAll("button")).find((b) =>
-      b.textContent.toLowerCase().includes("clear")
-    );
-    if (clearBtn && clearBtn.parentElement) {
-      container = document.createElement("div");
-      container.id = "ordersList";
-      clearBtn.parentElement.insertBefore(container, clearBtn);
-    }
+    badge.innerText =
+      liveOrders.length + (liveOrders.length === 1 ? " order" : " orders");
   }
 
   if (!container) return;
 
-  if (orders.length === 0) {
-    container.innerHTML = "<p style='color:#666;margin:10px 0;'>Abhi koi order nahi aaya hai.</p>";
+  if (liveOrders.length === 0) {
+    container.innerHTML = "<p>Abhi koi order nahi aaya hai.</p>";
     return;
   }
 
-  container.innerHTML = orders
-    .slice()
-    .reverse()
+  container.innerHTML = liveOrders
     .map((order) => {
-      const cust = order.customer || {};
-      const currentStatus = order.status || "Pending";
+      const customer = order.customer || {};
+      const name = escapeHtml(
+        order.customerName || customer.name || "Customer"
+      );
+      const phone = escapeHtml(customer.phone || order.phone || "N/A");
+      const address = escapeHtml(
+        order.address || customer.address || "Address nahi diya"
+      );
+      const dateText = escapeHtml(order.date || "Recent");
+      const status = escapeHtml(order.status || "Pending");
       const items = Array.isArray(order.items) ? order.items : [];
 
-      const itemsHtml = items
-        .map((item, idx) => {
-          const qty = item.qty || 1;
-          const subtotal = Number(item.price || 0) * qty;
-          return `
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed #e5e5e5;">
-              <div>
-                <strong>${item.name}</strong> ${item.weight ? `(${item.weight})` : ""}<br>
-                <small>₹${item.price} x ${qty} = <strong>₹${subtotal}</strong></small>
-              </div>
-              <div style="display:flex;align-items:center;gap:6px;">
-                <button type="button" onclick="adjustOrderItemQty('${order.orderId}', ${idx}, -1)" style="padding:2px 8px;cursor:pointer;">-</button>
-                <span>${qty}</span>
-                <button type="button" onclick="adjustOrderItemQty('${order.orderId}', ${idx}, 1)" style="padding:2px 8px;cursor:pointer;">+</button>
-              </div>
-            </div>
-          `;
-        })
-        .join("");
+      const itemsHtml =
+        items.length > 0
+          ? items
+              .map((it) => {
+                const itemName = escapeHtml(it.name || "Item");
+                const weight = it.weight ? ` (${escapeHtml(it.weight)})` : "";
+                const qty = escapeHtml(it.qty || it.quantity || 1);
+                const price = escapeHtml(it.price || 0);
+                return `<li>${itemName}${weight} × ${qty} — ₹${price}</li>`;
+              })
+              .join("")
+          : "<li>Items detail nahi hai</li>";
+
+      const totalAmount =
+        order.total ??
+        items.reduce(
+          (sum, it) =>
+            sum +
+            Number(it.price || 0) * Number(it.qty || it.quantity || 1),
+          0
+        );
 
       return `
-        <div style="border:1px solid #dcdcdc;border-radius:8px;padding:14px;margin-top:12px;background:#fff;">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+        <div class="admin-item" style="flex-direction:column;align-items:stretch;gap:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
             <div>
-              <strong style="font-size:15px;">${order.orderId}</strong>
-              <small style="color:#666;margin-left:6px;">${order.date || ""}</small>
+              <strong>${name}</strong> · <span class="badge-weight">${status}</span><br>
+              <small>📞 ${phone} | 🕒 ${dateText}</small><br>
+              <small>📍 ${address}</small>
             </div>
-            <select onchange="updateOrderStatus('${order.orderId}', this.value)" style="padding:5px 10px;border-radius:5px;border:1px solid #bbb;font-weight:600;">
-              <option value="Pending" ${currentStatus === "Pending" ? "selected" : ""}>Pending</option>
-              <option value="Packed" ${currentStatus === "Packed" ? "selected" : ""}>Packed</option>
-              <option value="Delivered" ${currentStatus === "Delivered" ? "selected" : ""}>Delivered</option>
-              <option value="Cancelled" ${currentStatus === "Cancelled" ? "selected" : ""}>Cancelled</option>
-            </select>
-          </div>
-
-          <div style="font-size:14px;color:#333;line-height:1.5;margin-bottom:8px;">
-            <div><strong>Naam:</strong> ${cust.name || ""} | <strong>Mobile:</strong> ${cust.phone || ""}</div>
-            <div><strong>Address:</strong> ${cust.address || ""}</div>
-            
-          
-
-          <div style="background:#f9fafb;padding:8px 10px;border-radius:6px;margin-bottom:10px;">
-            ${itemsHtml || "<small>Koi item nahi hai.</small>"}
-          </div>
-
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-            <div style="display:flex;align-items:center;gap:6px;">
-              <strong>Total (₹):</strong>
-              <input
-                type="number"
-                id="adjustTotal_${order.orderId}"
-                value="${Number(order.total || 0)}"
-                style="width:90px;padding:5px 8px;border:1px solid #ccc;border-radius:5px;"
-              >
-              <button
-                type="button"
-                onclick="adjustOrderTotal('${order.orderId}')"
-                style="padding:6px 10px;background:#2874f0;color:#fff;border:none;border-radius:5px;cursor:pointer;font-weight:600;"
-              >
-                Adjust Save
-              </button>
+            <div style="text-align:right;">
+              <span class="badge-price">Total: ₹${escapeHtml(totalAmount)}</span>
             </div>
-
-            <button
-              type="button"
-              onclick="deleteOrder('${order.orderId}')"
-              style="padding:6px 12px;background:#d32f2f;color:#fff;border:none;border-radius:5px;cursor:pointer;font-weight:600;"
-            >
-              Order Delete
-            </button>
+          </div>
+          <ul style="margin:0;padding-left:18px;font-size:14px;">${itemsHtml}</ul>
+          <div class="btn-row">
+            <button type="button" class="sec-btn" onclick="updateOrderStatus('${order.docId}', 'Confirmed')">Confirm</button>
+            <button type="button" onclick="updateOrderStatus('${order.docId}', 'Delivered')">Delivered</button>
+            <button type="button" class="del-btn" onclick="deleteOrder('${order.docId}')">Delete</button>
           </div>
         </div>
       `;
@@ -184,4 +120,76 @@ function renderOrders() {
     .join("");
 }
 
-renderOrders();
+async function updateOrderStatus(orderId, newStatus) {
+  try {
+    await updateDoc(doc(db, "orders", orderId), { status: newStatus });
+  } catch (err) {
+    alert("Status update karne mein error aaya: " + err.message);
+  }
+}
+
+window.updateOrderStatus = updateOrderStatus;
+
+async function deleteOrder(orderId) {
+  const ok = confirm(
+    "Kya aap is order ko delete karna chahte hain? (Yes / No)"
+  );
+  if (!ok) return;
+
+  try {
+    await deleteDoc(doc(db, "orders", orderId));
+  } catch (err) {
+    alert("Order delete karne mein error aaya: " + err.message);
+  }
+}
+
+window.deleteOrder = deleteOrder;
+
+async function clearAllOrders() {
+  if (liveOrders.length === 0) {
+    alert("Clear karne ke liye koi order nahi hai.");
+    return;
+  }
+
+  const ok = confirm(
+    "Kya aap sabhi orders delete karna chahte hain? (Yes / No)"
+  );
+  if (!ok) return;
+
+  try {
+    const batch = writeBatch(db);
+    liveOrders.forEach((order) => {
+      batch.delete(doc(db, "orders", order.docId));
+    });
+    await batch.commit();
+  } catch (err) {
+    alert("Orders clear karne mein error aaya: " + err.message);
+  }
+}
+
+window.clearAllOrders = clearAllOrders;
+
+function listenToOrders() {
+  onSnapshot(
+    ordersCol,
+    (snap) => {
+      liveOrders = snap.docs.map((d) => ({
+        docId: d.id,
+        ...d.data()
+      }));
+      liveOrders.sort((a, b) => getOrderTimestamp(b) - getOrderTimestamp(a));
+      renderOrders();
+    },
+    (err) => {
+      console.error("Orders listener error:", err);
+      const badge = getOrderBadge();
+      if (badge) badge.innerText = "Error";
+    }
+  );
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", listenToOrders);
+} else {
+  listenToOrders();
+}

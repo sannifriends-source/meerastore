@@ -268,3 +268,43 @@ body {
 .place-order-btn:hover {
   background-color: #0f5c29;
 }
+/* Mobile par 1 row mein 2 products */
+.products-grid,
+#productsGrid,
+#productList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.product-card,
+.card {
+  min-width: 0;
+}
+
+/* Option A: Agar Admin / Login / Cart top bar mein hain */
+.top-bar,
+.header,
+header {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background: #ffffff;
+}
+
+/* Option B: Agar buttons neeche fixed bar mein hain (Home, Cart, Admin, Login) */
+.bottom-nav,
+.fixed-actions {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
+  background: #ffffff;
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.12);
+}
+
+/* Taaki scroll karte waqt aakhri products bar ke neeche na chhupen */
+body {
+  padding-bottom: 78px;
+}

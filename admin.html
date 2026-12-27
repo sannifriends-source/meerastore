@@ -79,6 +79,18 @@
       font-family: inherit;
     }
 
+    .search-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .search-icon {
+      font-size: 18px;
+      line-height: 1;
+    }
+
     .btn-row {
       display: flex;
       flex-wrap: wrap;
@@ -185,13 +197,24 @@
     <form id="adminLoginForm">
       <div class="row">
         <label for="adminPass">Password</label>
-        <input type="password" id="adminPass" placeholder="Password daalein (default: 1234)" required />
+        <input type="password" id="adminPass" placeholder="Password daalein (default:1234)" required />
       </div>
       <button type="submit">Unlock Admin</button>
     </form>
   </div>
 
   <div id="adminPanelContent" style="display: none;">
+    <div class="box">
+      <div class="list-header">
+        <h3>Customer Orders</h3>
+        <span id="orderCountBadge">0 orders</span>
+      </div>
+      <div id="ordersList"></div>
+      <div class="btn-row" style="margin-top: 12px;">
+        <button type="button" class="del-btn" onclick="clearAllOrders()">Sabhi Orders Clear Karein</button>
+      </div>
+    </div>
+
     <div class="box">
       <h3>Naya Product Add Karein</h3>
       <form id="productForm">
@@ -232,10 +255,22 @@
         <h3>Store Products</h3>
         <span id="productCountBadge">0 items</span>
       </div>
+
+      <div class="search-row">
+        <span class="search-icon" aria-hidden="true">🔍</span>
+        <input
+          type="text"
+          id="adminProductSearch"
+          placeholder="Product search karein edit ya delete ke liye..."
+          oninput="filterAdminProducts()"
+        />
+      </div>
+
       <div id="adminProductList"></div>
     </div>
   </div>
 
-  <script type="module" src="admin.js"></script>
+  <script type="module" src="./orders.js"></script>
+  <script type="module" src="./admin.js"></script>
 </body>
 </html>

@@ -3,12 +3,13 @@ import {
   collection,
   addDoc,
   getDocs,
+  updateDoc,
   deleteDoc,
   doc,
   writeBatch
 } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 
-const ADMIN_PASS = "1234";
+const ADMIN_PASS = "980200";
 const productsCol = collection(db, "products");
 
 const defaultAdminProducts = [
@@ -28,6 +29,7 @@ const defaultAdminProducts = [
 
 let adminProducts = [];
 let selectedImageData = "";
+let editingDocId = null;
 
 function isAdminAuthorized() {
   return sessionStorage.getItem("isAdminLoggedIn") === "true";
@@ -112,7 +114,7 @@ if (photoInput) {
 
     if (!file) {
       selectedImageData = "";
-      if (preview) preview.style.display = "none";
+      if (!editingDocId && preview) preview.style.display = "none";
       return;
     }
 
@@ -126,6 +128,61 @@ if (photoInput) {
       alert("Photo load nahi ho saki.");
     }
   });
+}
+
+function startEditProduct(docId) {
+  const item = adminProducts.find((p) => p.docId === docId);
+  if (!item) return;
+
+  editingDocId = docId;
+
+  const nameInput = document.getElementById("prodName");
+  const weightInput = document.getElementById("prodWeight");
+  const priceInput = document.getElementById("prodPrice");
+  const photoEl = document.getElementById("prodPhoto");
+  const preview = document.getElementById("photoPreview");
+  const submitBtn = document.querySelector('#productForm button[type="submit"]');
+
+  if (nameInput) nameInput.value = item.name || "";
+  if (weightInput) weightInput.value = item.weight || "";
+  if (priceInput) priceInput.value = item.price || "";
+
+  // Edit mode mein purani photo wahi rahegi (input disabled)
+  if (photoEl) {
+    photoEl.value = "";
+    photoEl.disabled = true;
+  }
+  selectedImageData = item.image || "images/tea.jpg";
+  if (preview) {
+    preview.src = selectedImageData;
+    preview.style.display = "block";
+  }
+
+  if (submitBtn) submitBtn.innerText = "Update Weight/Price";
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+window.startEditProduct = startEditProduct;
+
+function resetProductFormState() {
+  const form = document.getElementById("productForm");
+  if (form) form.reset();
+
+  editingDocId = null;
+  selectedImageData = "";
+
+  const photoEl = document.getElementById("prodPhoto");
+  if (photoEl) photoEl.disabled = false;
+
+  const preview = document.getElementById("photoPreview");
+  if (preview) {
+    preview.src = "";
+    preview.style.display = "none";
+  }
+
+  const submitBtn = document.querySelector('#productForm button[type="submit"]');
+  if (submitBtn) submitBtn.innerText = "Save Product";
 }
 
 function renderAdminList() {
@@ -156,7 +213,10 @@ function renderAdminList() {
             <span class="badge-price">₹${item.price}</span>
           </div>
         </div>
-        <button type="button" class="del-btn" onclick="deleteProduct('${item.docId}')">Delete</button>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="sec-btn" onclick="startEditProduct('${item.docId}')">Edit</button>
+          <button type="button" class="del-btn" onclick="deleteProduct('${item.docId}')">Delete</button>
+        </div>
       </div>
     `;
   });
@@ -168,7 +228,7 @@ if (productForm) {
     e.preventDefault();
 
     if (!isAdminAuthorized()) {
-      alert("Sirf admin hi product add kar sakta hai.");
+      alert("Sirf admin hi product add/update kar sakta hai.");
       return;
     }
 
@@ -182,38 +242,46 @@ if (productForm) {
     }
 
     try {
-      await addDoc(productsCol, {
-        name,
-        weight: weight || "500g, 1kg",
-        price: price || "50, 95",
-        image: selectedImageData || "images/tea.jpg",
-        createdAt: Date.now()
-      });
-
-      this.reset();
-      selectedImageData = "";
-      const preview = document.getElementById("photoPreview");
-      if (preview) {
-        preview.src = "";
-        preview.style.display = "none";
+      if (editingDocId) {
+        // Edit mode: image wahi rahegi, sirf name/weight/price update hoga
+        await updateDoc(doc(db, "products", editingDocId), {
+          name,
+          weight: weight || "500g, 1kg",
+          price: price || "50, 95"
+        });
+        alert("Product update ho gaya (image wahi rahi)!");
+      } else {
+        await addDoc(productsCol, {
+          name,
+          weight: weight || "500g, 1kg",
+          price: price || "50, 95",
+          image: selectedImageData || "images/tea.jpg",
+          createdAt: Date.now()
+        });
+        alert("Product database mein save ho gaya! Ab sabke mobile par dikhega.");
       }
 
+      resetProductFormState();
       await fetchAdminProducts();
-      alert("Product database mein save ho gaya! Ab sabke mobile par dikhega.");
     } catch (err) {
-      alert("Product save karne mein error aaya: " + err.message);
+      alert("Product save/update karne mein error aaya: " + err.message);
     }
   });
 }
-
 async function deleteProduct(docId) {
   if (!isAdminAuthorized()) {
     alert("Sirf admin hi product delete kar sakta hai.");
     return;
   }
 
+  const ok = confirm("Kya aap is product ko delete karna chahte hain? (Yes / No)");
+  if (!ok) return;
+
   try {
     await deleteDoc(doc(db, "products", docId));
+    if (editingDocId === docId) {
+      resetProductFormState();
+    }
     await fetchAdminProducts();
   } catch (err) {
     alert("Product delete karne mein error aaya: " + err.message);
@@ -221,6 +289,7 @@ async function deleteProduct(docId) {
 }
 
 window.deleteProduct = deleteProduct;
+
 
 async function resetDefaultProducts() {
   if (!isAdminAuthorized()) {
@@ -238,6 +307,7 @@ async function resetDefaultProducts() {
     });
     await batch.commit();
 
+    resetProductFormState();
     await fetchAdminProducts();
     alert("Default products database mein set ho gaye hain.");
   } catch (err) {

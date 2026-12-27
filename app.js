@@ -1,5 +1,5 @@
 import { db } from "./firebase-config.js";
-import { collection, onSnapshot } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
+import { collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 
 const defaultProducts = [
   {
@@ -304,25 +304,49 @@ window.handlePaymentModeChange = handlePaymentModeChange;
 function selectOnlineApp(label, appKey) {
   selectedOnlineMethod = label;
 
-  const upiId = (document.getElementById("storeUpiId")?.textContent || "yourstore@upi").trim();
-  const storeName = encodeURIComponent("MeraStore");
-  const totalAmount = Number(document.getElementById("cartTotal")?.textContent) || 1;
+  const upiId = (
+    document.getElementById("storeUpiId")?.textContent ||
+    "basantprasad7739@okhdfcbank"
+  ).trim();
+  const storeName = "MeraStore";
+  const rawTotal = (document.getElementById("cartTotal")?.textContent || "").replace(/[^\d.]/g, "");
+  const totalAmount = (parseFloat(rawTotal) || 1).toFixed(2);
 
-  const upiUrl = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${storeName}&am=${totalAmount}&cu=INR`;
+  const query =
+    `pa=${encodeURIComponent(upiId)}` +
+    `&pn=${encodeURIComponent(storeName)}` +
+    `&am=${encodeURIComponent(totalAmount)}` +
+    `&cu=INR` +
+    `&tn=${encodeURIComponent("MeraStore Order")}`;
+
+  const upiUrl = `upi://pay?${query}`;
+  const isAndroid = /Android/i.test(navigator.userAgent);
+
+  const packages = {
+    gpay: "com.google.android.apps.nbu.paisa.user",
+    phonepe: "com.phonepe.app"
+  };
+
+  const targetUrl =
+    isAndroid && packages[appKey]
+      ? `intent://pay?${query}#Intent;scheme=upi;package=${packages[appKey]};S.browser_fallback_url=${encodeURIComponent(upiUrl)};end`
+      : upiUrl;
 
   const linkEl = document.getElementById("upiIntentLink");
   if (linkEl) {
-    linkEl.href = upiUrl;
+    linkEl.href = targetUrl;
     linkEl.textContent =
       appKey === "other"
         ? `Pay ₹${totalAmount} via UPI App`
         : `${label} se ₹${totalAmount} Pay Karein`;
   }
+
+  window.location.href = targetUrl;
 }
 
 window.selectOnlineApp = selectOnlineApp;
 
-function placeOrder(event) {
+async function placeOrder(event) {
   event.preventDefault();
   if (cart.length === 0) {
     alert("Pehle cart mein koi product add karein.");
@@ -335,34 +359,34 @@ function placeOrder(event) {
   const modeEl = document.querySelector('input[name="paymentMethod"]:checked');
   const paymentMethod = modeEl ? modeEl.value : "COD";
   const total = cart.reduce((sum, item) => sum + (Number(item.price) || 0) * (item.qty || 1), 0);
+  const orderId = "ORD-" + Date.now();
 
-  let orders = [];
   try {
-    orders = JSON.parse(localStorage.getItem("storeOrders")) || [];
-  } catch (e) {}
+    await addDoc(collection(db, "orders"), {
+      orderId,
+      customer: { name, phone, address },
+      customerName: name,
+      phone,
+      address,
+      items: cart.slice(),
+      total,
+      paymentMethod,
+      onlineApp: paymentMethod === "ONLINE" ? (selectedOnlineMethod || "Online UPI") : "",
+      status: "Pending",
+      createdAt: Date.now(),
+      date: new Date().toLocaleString()
+    });
 
-  orders.unshift({
-    id: Date.now(),
-    customerName: name,
-    phone: phone,
-    address: address,
-    items: cart.slice(),
-    total: total,
-    paymentMethod: paymentMethod,
-    onlineApp: paymentMethod === "ONLINE" ? (selectedOnlineMethod || "Online UPI") : "",
-    status: "Order Placed",
-    date: new Date().toLocaleString()
-  });
-
-  localStorage.setItem("storeOrders", JSON.stringify(orders));
-
-  cart = [];
-  saveCart();
-  updateCartUI();
-  toggleCart();
-  alert("Aapka order successfully place ho gaya hai!");
+    cart = [];
+    saveCart();
+    updateCartUI();
+    toggleCart();
+    alert("Aapka order successfully place ho gaya hai! ID: " + orderId);
+  } catch (err) {
+    console.error("Order save error:", err);
+    alert("Order save nahi ho paya: " + err.message);
+  }
 }
-
 window.placeOrder = placeOrder;
 
 function updateHeaderAuthUI() {
