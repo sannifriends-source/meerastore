@@ -5,13 +5,13 @@
 body {
   margin: 0;
   font-family: Arial, sans-serif;
-  background-color: #f4f6f9;
+  background-color: #1a61cd;
   color: #222;
 }
 
 .site-header {
-  background-color: #2874f0;
-  color: #fff;
+  background-color: #301fc5;
+  color: #271a1a;
   padding: 14px 20px;
   display: flex;
   flex-wrap: wrap;
@@ -113,7 +113,7 @@ body {
   padding: 9px;
   border: none;
   border-radius: 6px;
-  background-color: #2874f0;
+  background-color: #2e13de;
   color: #fff;
   font-weight: bold;
   cursor: pointer;
@@ -121,7 +121,7 @@ body {
 }
 
 .add-cart-btn:hover {
-  background-color: #1c5ec7;
+  background-color: #4c1cc7;
 }
 
 .modal-overlay {
@@ -307,4 +307,95 @@ header {
 /* Taaki scroll karte waqt aakhri products bar ke neeche na chhupen */
 body {
   padding-bottom: 78px;
+}
+/* Header ko scroll karte waqt upar sticky rakhein */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background: #e2d8de;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+/* Mobile par 1 row mein 2 products */
+@media (max-width: 768px) {
+  #productGrid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+    width: 100% !important;
+    padding: 10px !important;
+    box-sizing: border-box !important;
+  }
+
+  #productGrid > * {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .site-header .brand-area,
+  .site-header .header-actions {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .site-header .nav-links,
+  .site-header .cart-btn {
+    flex-shrink: 0;
+  }
+}
+.store-loading-card {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+}
+
+.store-loading-card img {
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+  border-radius: 16px;
+  display: block;
+}
+
+.store-loading-footer {
+  width: 100%;
+  max-width: 340px;
+  text-align: center;
+}
+
+.store-loading-bar {
+  width: 100%;
+  height: 8px;
+  background: rgb(186, 202, 198)
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.store-loading-fill {
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(90deg, #16a34a, #eab308);
+  border-radius: 999px;
+  animation: storeLoadingMove 1.1s ease-in-out infinite;
+}
+
+.store-loading-text {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: #4b5563;
+}
+
+@keyframes storeLoadingMove {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(240%);
+  }
 }
