@@ -28,8 +28,74 @@
         Cart (<span id="cartCount">0</span>)
       </button>
     </div>
-  </header>
+  </head>
+<!-- Category Section (शुरुआत में छिपा रहेगा) -->
+<div id="category-section" class="category-grid" style="display: none;">
+    <a href="#atta-dal" class="category-card">
+        <div class="category-icon">🌾</div>
+        <h3>आटा, चावल और दाल</h3>
+        <p>गेहूँ आटा, बासमती चावल, अरहर दाल</p>
+    </a>
 
+    <a href="#oil-masala" class="category-card">
+        <div class="category-icon">🫙</div>
+        <h3>तेल, घी और मसाले</h3>
+        <p>सरसों तेल, देसी घी, हल्दी, मिर्च</p>
+    </a>
+
+    <a href="#dairy" class="category-card">
+        <div class="category-icon">🥛</div>
+        <h3>डेयरी और ब्रेड</h3>
+        <p>दूध, दही, पनीर, मक्खन, ब्रेड</p>
+    </a>
+
+    <a href="#snacks" class="category-card">
+        <div class="category-icon">🍪</div>
+        <h3>स्नैक्स और बिस्कुट</h3>
+        <p>नमकीन, चिप्स, बिस्कुट, चॉकलेट</p>
+    </a>
+
+    <a href="#beverages" class="category-card">
+        <div class="category-icon">☕</div>
+        <h3>चाय, कॉफी और ड्रिंक्स</h3>
+        <p>चाय पत्ती, कॉफी, जूस, कोल्ड ड्रिंक</p>
+    </a>
+
+    <a href="#cleaning" class="category-card">
+        <div class="category-icon">🧼</div>
+        <h3>साफ-सफाई का सामान</h3>
+        <p>डिटर्जेंट, साबुन, फिनाइल, बर्तन बार</p>
+    </a>
+
+    <a href="#personal-care" class="category-card">
+        <div class="category-icon">🧴</div>
+        <h3>पर्सनल केयर</h3>
+        <p>शैम्पू, तेल, टूथपेस्ट, फेस वॉश</p>
+    </a>
+
+    <a href="#dry-fruits" class="category-card">
+        <div class="category-icon">🥜</div>
+        <h3>ड्राई फ्रूट्स और मेवे</h3>
+        <p>बादाम, काजू, किशमिश, मखाना</p>
+    </a>
+</div>
+
+<!-- My Account Section (शुरुआत में छिपा रहेगा) -->
+<div id="account-section" class="account-box" style="display: none;">
+    <h3>My Account</h3>
+    <p>नाम: ग्राहक</p>
+    <p>ऑर्डर हिस्ट्री और पता यहाँ दिखेगा।</p>
+</div>
+
+<!-- Bottom Navigation Buttons -->
+<div class="bottom-nav">
+    <button type="button" id="btn-category" class="nav-btn active" onclick="openTab('category')">
+        📦 Category
+    </button>
+    <button type="button" id="btn-account" class="nav-btn" onclick="openTab('account')">
+        👤 My Account
+    </button>
+</div>
   <main id="productGrid"></main>
 
   <div id="cartModal" class="modal-overlay">
