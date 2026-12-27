@@ -477,4 +477,4 @@ function openTab(tabName) {
     }
 }
 
-
+window.openTab = openTab;
